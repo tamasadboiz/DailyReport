@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Report</title>
+    <link rel="stylesheet" href="./style.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="logo">DR</div>
+        <div>
+          <h1>Daily Report</h1>
+          <p>Ghi nhanh tiến độ công việc mỗi ngày</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnExport" class="btn btn-ghost" title="Xuất JSON">Export</button>
+        <label class="btn btn-ghost file">
+          Import
+          <input id="fileImport" type="file" accept="application/json"/>
+        </label>
+        <button id="btnClearAll" class="btn btn-danger" title="Xoá tất cả">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container grid">
+    <!-- LEFT: form -->
+    <section class="card">
+      <div class="card-head">
+        <h2 id="formTitle">Tạo report mới</h2>
+        <span class="pill" id="pillMode">NEW</span>
+      </div>
+
+      <form id="reportForm" class="form">
+        <div class="row">
+          <div class="field">
+            <label>Ngày</label>
+            <input id="date" type="date" required />
+            <small>Mặc định là hôm nay, bạn có thể đổi.</small>
+          </div>
+
+          <div class="field">
+            <label>Mức độ hoàn thành (%)</label>
+            <input id="progress" type="range" min="0" max="100" value="50" />
+            <div class="range-meta">
+              <span id="progressLabel">50%</span>
+              <span class="hint">Kéo để chỉnh</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Task đang làm</label>
+          <textarea id="task" rows="3" placeholder="VD: Fix bug DataGrid + làm UI form thêm/sửa..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label>Có gặp khó khăn gì không?</label>
+          <textarea id="blocker" rows="3" placeholder="VD: Lỗi binding, chưa rõ flow MVVM, thiếu data test..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Hướng xử lý tiếp theo</label>
+          <textarea id="next" rows="3" placeholder="VD: Tách service, viết unit test, refactor command..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btnSubmit">Lưu report</button>
+          <button type="button" class="btn btn-ghost" id="btnReset">Reset</button>
+          <button type="button" class="btn btn-ghost hidden" id="btnCancelEdit">Huỷ sửa</button>
+        </div>
+
+        <div class="note">
+          <b>Lưu ý:</b> Dữ liệu đang lưu trong <code>localStorage</code> của trình duyệt. Deploy lên Vercel vẫn dùng bình thường.
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT: list -->
+    <section class="card">
+      <div class="card-head list-head">
+        <div>
+          <h2>Danh sách reports</h2>
+          <p class="muted" id="countLabel">0 reports</p>
+        </div>
+
+        <div class="filters">
+          <div class="field compact">
+            <label>Tìm</label>
+            <input id="search" type="text" placeholder="Tìm theo task / khó khăn / hướng xử lý..." />
+          </div>
+
+          <div class="field compact">
+            <label>Lọc theo ngày</label>
+            <input id="filterDate" type="date" />
+          </div>
+
+          <button id="btnClearFilter" class="btn btn-ghost mini">Clear filter</button>
+        </div>
+      </div>
+
+      <div id="list" class="list"></div>
+
+      <div id="empty" class="empty hidden">
+        <div class="empty-icon">
+            <i class="fa-regular fa-clipboard"></i>
+        </div>
+        <h3>Chưa có report nào</h3>
+        <p>Thêm report bên trái để bắt đầu tracking mỗi ngày.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>Made for daily workflow • Blue vibes only</span>
+  </footer>
+
+  <template id="itemTpl">
+    <article class="item">
+      <div class="item-top">
+        <div class="item-date"></div>
+        <div class="item-actions">
+          <button class="icon-btn" data-act="edit" title="Sửa">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </button>
+          <button class="icon-btn" data-act="delete" title="Xoá">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+        <div class="progress-text"></div>
+      </div>
+
+      <div class="kv">
+        <div class="k">Task</div>
+        <div class="v item-task"></div>
+      </div>
+
+      <div class="kv">
+        <div class="k">Khó khăn</div>
+        <div class="v item-blocker muted"></div>
+      </div>
+
+      <div class="kv">
+        <div class="k">Tiếp theo</div>
+        <div class="v item-next muted"></div>
+      </div>
+    </article>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
